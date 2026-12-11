@@ -10,11 +10,11 @@ main{max-width:900px;margin:auto;padding:16px}.top{display:flex;justify-content:
 .big{font-size:clamp(25px,6vw,42px);font-weight:900}.muted{color:#aab8c6;font-size:13px}
 .scene{border-radius:16px;overflow:hidden;background:#85cef5;border:1px solid #40556a}
 .scene svg{display:block;width:100%;height:auto}
-#scenery{animation:sceneryMove 5s linear infinite}
+#scenery{animation:sceneryMove 5s linear infinite;will-change:transform}
 #train{transform:translateX(0)}
 .wheel-spin{transform-box:fill-box;transform-origin:center;animation:wheelSpin .55s linear infinite}
 #pug{animation:pugRide .75s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes sceneryMove{from{transform:translateX(0)}to{transform:translateX(-420px)}}
+@keyframes sceneryMove{from{transform:translateX(0)}to{transform:translateX(-800px)}}
 @keyframes wheelSpin{to{transform:rotate(360deg)}}
 @keyframes pugRide{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
 .stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -128,9 +128,9 @@ el('reset').onclick=()=>{
 let last=Date.now();
 function setMotion(){
  const speed=trains[s.train][3];
- const scenerySeconds=Math.max(.45,4.8*(80/speed));
+ const scenerySeconds=Math.max(.32,4.8*(80/speed));
  document.getElementById('scenery').style.animationDuration=scenerySeconds+'s';
- document.querySelectorAll('.wheel-spin').forEach(w=>w.style.animationDuration=Math.max(.18,.62*(80/speed))+'s');
+ document.querySelectorAll('.wheel-spin').forEach(w=>w.style.animationDuration=Math.max(.12,.62*(80/speed))+'s');
 }
 setInterval(()=>{let now=Date.now(),dt=Math.min((now-last)/1000,2);last=now;let gain=income()*dt*(s.boost>0?3:1);s.coins+=gain;s.total+=gain;s.distance+=trains[s.train][3]*dt/3600;s.boost=Math.max(0,s.boost-dt);setMotion();render();},1000);
 setMotion();
