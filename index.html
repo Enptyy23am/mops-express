@@ -40,11 +40,14 @@ button:disabled{opacity:.45;cursor:default}.red{background:#d9343b}.gold{backgro
   <circle cx="680" cy="65" r="34" fill="#ffe17a"/>
   <g fill="#fff" opacity=".9"><ellipse cx="130" cy="80" rx="60" ry="20"/><ellipse cx="160" cy="65" rx="38" ry="28"/><ellipse cx="195" cy="80" rx="50" ry="18"/><ellipse cx="480" cy="85" rx="60" ry="20"/><ellipse cx="760" cy="75" rx="48" ry="18"/></g>
   <g id="scenery">
-   <path d="M0 220L60 130 120 220 180 145 240 220 310 130 380 220 450 150 520 220 590 130 660 220 730 145 800 220V360H0Z" fill="#559568"/>
-   <path d="M0 240Q180 210 360 245T800 235V360H0Z" fill="#77b95c"/>
-   <g fill="#34794e"><circle cx="45" cy="220" r="27"/><circle cx="95" cy="218" r="32"/><circle cx="720" cy="215" r="35"/><circle cx="770" cy="220" r="29"/><circle cx="875" cy="218" r="30"/><circle cx="960" cy="215" r="34"/></g>
-   <path d="M0 292H980" stroke="#514b48" stroke-width="16"/><path d="M0 286H980" stroke="#e2d4b8" stroke-width="5"/>
-   <g stroke="#514b48" stroke-width="5"><path d="M25 285v24M85 285v24M145 285v24M205 285v24M265 285v24M325 285v24M385 285v24M445 285v24M505 285v24M565 285v24M625 285v24M685 285v24M745 285v24M805 285v24M865 285v24M925 285v24"/></g>
+   <g id="landscapeTile">
+    <path d="M0 220L60 130 120 220 180 145 240 220 310 130 380 220 450 150 520 220 590 130 660 220 730 145 800 220V360H0Z" fill="#559568"/>
+    <path d="M0 240Q180 210 360 245T800 235V360H0Z" fill="#77b95c"/>
+    <g fill="#34794e"><circle cx="45" cy="220" r="27"/><circle cx="95" cy="218" r="32"/><circle cx="320" cy="215" r="35"/><circle cx="390" cy="220" r="29"/><circle cx="560" cy="218" r="30"/><circle cx="650" cy="215" r="34"/><circle cx="750" cy="220" r="29"/></g>
+    <path d="M0 292H800" stroke="#514b48" stroke-width="16"/><path d="M0 286H800" stroke="#e2d4b8" stroke-width="5"/>
+    <g stroke="#514b48" stroke-width="5"><path d="M25 285v24M85 285v24M145 285v24M205 285v24M265 285v24M325 285v24M385 285v24M445 285v24M505 285v24M565 285v24M625 285v24M685 285v24M745 285v24"/></g>
+   </g>
+   <use href="#landscapeTile" x="800"/>
   </g>
   <!-- Длинный состав: его левая часть остаётся за краем кадра, видна правая половина -->
   <g id="train">
@@ -92,13 +95,14 @@ button:disabled{opacity:.45;cursor:default}.red{background:#d9343b}.gold{backgro
 const trains=[['Электричка',0,1,80],['Ласточка',100,3,180],['Сапсан',500,8,320],['Красная стрела',1800,18,460],['Мопс-Экспресс',6000,45,650]];
 let s={coins:0,train:0,owned:[0],level:1,bark:0,boost:0,distance:0,total:0,tab:'trains'};
 try{s={...s,...JSON.parse(localStorage.getItem('mops-express-save')||'{}')}}catch(e){}
-const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('ru-RU'),income=()=>trains[s.train][2]*(1+s.bark*.65);
+const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('ru-RU'),income=()=>trains[s.train][2]*(1+s.bark*.65),barkReward=()=>5+s.level*2;
 function save(){localStorage.setItem('mops-express-save',JSON.stringify(s))}
 function render(){
  el('coins').textContent='🪙 '+fmt(s.coins);el('income').textContent='+'+income().toFixed(1)+' монет/сек';
  el('speed').textContent=trains[s.train][3]+' км/ч';el('level').textContent='🐾 Ур. '+s.level;
  el('distance').textContent='Пройдено: '+s.distance.toFixed(1)+' км';el('trainname').textContent=trains[s.train][0].toUpperCase();
  el('boostlabel').textContent=s.boost>0?'Турбо: '+s.boost.toFixed(0)+' сек':'Турбо готово';
+ el('bark').textContent='🐾 ГАВ! +'+fmt(barkReward());
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===s.tab));
  let html='';
  if(s.tab==='trains')trains.forEach((t,i)=>{let own=s.owned.includes(i);html+=`<div class="item"><div><b>${t[0]}</b><small>${t[2]} монет/сек • ${t[3]} км/ч</small></div><button data-buy="${i}" ${!own&&s.coins<t[1]?'disabled':''}>${own?(s.train===i?'Выбран':'Выбрать'):'🪙 '+fmt(t[1])}</button></div>`});
@@ -116,7 +120,7 @@ el('shop').onclick=e=>{
  if(b.dataset.up!==undefined){let i=+b.dataset.up,cost=i===0?100*(s.bark+1):150*s.level;if(s.coins>=cost){s.coins-=cost;if(i===0)s.bark++;else s.level++;}}
  render();save();
 };
-el('bark').onclick=()=>{let n=5+s.level*2;s.coins+=n;s.total+=n;el('toast').textContent='ГАВ! Мопс заработал '+n+' монет!';render();save()};
+el('bark').onclick=()=>{let n=barkReward();s.coins+=n;s.total+=n;el('toast').textContent='ГАВ! Мопс заработал '+n+' монет!';render();save()};
 el('boost').onclick=()=>{if(s.boost<=0){s.boost=10;el('toast').textContent='Турбо включено на 10 секунд!';save();render()}else el('toast').textContent='Турбо уже работает!'};
 el('reset').onclick=()=>{
  if(!confirm('Сбросить весь прогресс: монеты, поезда и улучшения? Это нельзя отменить.'))return;
