@@ -18,8 +18,14 @@ main{max-width:900px;margin:auto;padding:16px}.top{display:flex;justify-content:
 @keyframes wheelSpin{to{transform:rotate(360deg)}}
 @keyframes pugRide{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
 .stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-button{border:0;border-radius:13px;background:#344454;color:white;padding:12px 14px;font-weight:800;font-size:15px;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}.red{background:#d9343b}.gold{background:#f4b52d;color:#292016}.green{background:#258d5b}
+button{border:0;border-radius:13px;background:#344454;color:white;padding:12px 14px;font-weight:800;font-size:15px;cursor:pointer;position:relative;transform:translateZ(0);transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;box-shadow:0 3px 0 rgba(0,0,0,.18);touch-action:manipulation}
+button:active{transform:scale(.96) translateY(2px);filter:brightness(1.13);box-shadow:0 1px 0 rgba(0,0,0,.16)}
+button.tap-feedback{animation:buttonTap .24s ease-out}
+@keyframes buttonTap{0%{transform:scale(1);filter:brightness(1)}35%{transform:scale(.96);filter:brightness(1.2);box-shadow:0 0 0 4px rgba(255,255,255,.13)}100%{transform:scale(1);filter:brightness(1);box-shadow:0 3px 0 rgba(0,0,0,.18)}}
+button:focus-visible{outline:3px solid #ffe17a;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}button:disabled:active{transform:none;filter:none}
+.red{background:#d9343b}.gold{background:#f4b52d;color:#292016}.green{background:#258d5b}
+@media(prefers-reduced-motion:reduce){button,button:active{transition:none}button.tap-feedback{animation:none}}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .tabs{display:flex;gap:7px}.tabs button{flex:1;padding:10px 4px;font-size:13px}.tabs .active{background:#d9343b}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #344556}.item:last-child{border:0}
@@ -113,6 +119,19 @@ function render(){
  if(s.tab==='goals'){[['Первая поездка',s.distance>=1,'Проехать 1 км'],['Коллекционер',s.owned.length>=2,'Открыть второй поезд'],['Мопс-звезда',s.level>=3,'Достичь 3 уровня'],['Богач',s.total>=500,'Заработать 500 монет']].forEach(g=>html+=`<div class="item"><div><b>${g[1]?'✅':'🔒'} ${g[0]}</b><small>${g[2]}</small></div><b>${g[1]?'Готово':'...'}</b></div>`)}
  el('shop').innerHTML=html;
 }
+// Короткая визуальная отдача при нажатии на любую активную кнопку,
+// включая кнопки магазина, которые создаются заново при render().
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ b.classList.remove('tap-feedback');
+ void b.offsetWidth;
+ b.classList.add('tap-feedback');
+});
+document.addEventListener('animationend',e=>{
+ if(e.animationName==='buttonTap')e.target.classList.remove('tap-feedback');
+});
+
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{s.tab=b.dataset.tab;render()});
 el('shop').onclick=e=>{
  let b=e.target.closest('button');if(!b)return;
