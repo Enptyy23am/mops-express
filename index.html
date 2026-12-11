@@ -11,11 +11,10 @@ main{max-width:900px;margin:auto;padding:16px}.top{display:flex;justify-content:
 .scene{border-radius:16px;overflow:hidden;background:#85cef5;border:1px solid #40556a}
 .scene svg{display:block;width:100%;height:auto}
 #scenery{animation:sceneryMove 5s linear infinite}
-#train{animation:trainMove 5s linear infinite}
-#wheels{transform-box:fill-box;transform-origin:center;animation:wheelSpin .65s linear infinite}
+#train{transform:translateX(0)}
+.wheel-spin{transform-box:fill-box;transform-origin:center;animation:wheelSpin .55s linear infinite}
 #pug{animation:pugRide .75s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes sceneryMove{from{transform:translateX(0)}to{transform:translateX(-180px)}}
-@keyframes trainMove{0%,100%{transform:translateX(0)}50%{transform:translateX(24px)}}
+@keyframes sceneryMove{from{transform:translateX(0)}to{transform:translateX(-420px)}}
 @keyframes wheelSpin{to{transform:rotate(360deg)}}
 @keyframes pugRide{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
 .stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -65,8 +64,10 @@ button:disabled{opacity:.45;cursor:default}.red{background:#d9343b}.gold{backgro
     <ellipse cx="510" cy="139" rx="16" ry="11" fill="#f0c18c"/><circle cx="501" cy="127" r="4.5" fill="#1b2028"/><circle cx="520" cy="127" r="4.5" fill="#1b2028"/><ellipse cx="510" cy="139" rx="7" ry="5" fill="#282326"/>
     <path d="M490 151Q510 160 531 150" fill="none" stroke="#d9343b" stroke-width="8" stroke-linecap="round"/>
    </g>
-   <g id="wheels" fill="#273646"><circle cx="80" cy="278" r="18"/><circle cx="300" cy="278" r="18"/><circle cx="520" cy="278" r="18"/><circle cx="740" cy="278" r="18"/></g>
-   <g fill="#aab8c6"><circle cx="80" cy="278" r="7"/><circle cx="300" cy="278" r="7"/><circle cx="520" cy="278" r="7"/><circle cx="740" cy="278" r="7"/></g>
+   <g transform="translate(80 278)"><g class="wheel-spin"><circle r="19" fill="#273646"/><circle r="14" fill="#536575"/><g stroke="#d4dee7" stroke-width="3" stroke-linecap="round"><path d="M0 -12V12M-12 0H12M-8 -8L8 8M8 -8L-8 8"/></g></g><circle r="5" fill="#d4dee7"/></g>
+   <g transform="translate(300 278)"><g class="wheel-spin"><circle r="19" fill="#273646"/><circle r="14" fill="#536575"/><g stroke="#d4dee7" stroke-width="3" stroke-linecap="round"><path d="M0 -12V12M-12 0H12M-8 -8L8 8M8 -8L-8 8"/></g></g><circle r="5" fill="#d4dee7"/></g>
+   <g transform="translate(520 278)"><g class="wheel-spin"><circle r="19" fill="#273646"/><circle r="14" fill="#536575"/><g stroke="#d4dee7" stroke-width="3" stroke-linecap="round"><path d="M0 -12V12M-12 0H12M-8 -8L8 8M8 -8L-8 8"/></g></g><circle r="5" fill="#d4dee7"/></g>
+   <g transform="translate(740 278)"><g class="wheel-spin"><circle r="19" fill="#273646"/><circle r="14" fill="#536575"/><g stroke="#d4dee7" stroke-width="3" stroke-linecap="round"><path d="M0 -12V12M-12 0H12M-8 -8L8 8M8 -8L-8 8"/></g></g><circle r="5" fill="#d4dee7"/></g>
   </g>
  </g>
 </svg></div>
@@ -82,12 +83,13 @@ button:disabled{opacity:.45;cursor:default}.red{background:#d9343b}.gold{backgro
 <div class="panel">
  <div class="tabs"><button class="active" data-tab="trains">🚄 Поезда</button><button data-tab="upgrades">🐶 Прокачка</button><button data-tab="goals">🏆 Цели</button></div>
  <div id="shop"></div>
+ <button id="reset" class="red" style="width:100%;margin-top:14px">🗑️ Сбросить прогресс</button>
 </div>
 <div class="muted" style="text-align:center;padding:8px">Прогресс сохраняется в этом браузере на этом устройстве.</div>
 </main>
 <script>
 (()=>{
-const trains=[['Электричка',0,1,60],['Ласточка',100,3,160],['Сапсан',500,8,250],['Красная стрела',1800,18,200],['Мопс-Экспресс',6000,45,300]];
+const trains=[['Электричка',0,1,80],['Ласточка',100,3,180],['Сапсан',500,8,320],['Красная стрела',1800,18,460],['Мопс-Экспресс',6000,45,650]];
 let s={coins:0,train:0,owned:[0],level:1,bark:0,boost:0,distance:0,total:0,tab:'trains'};
 try{s={...s,...JSON.parse(localStorage.getItem('mops-express-save')||'{}')}}catch(e){}
 const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('ru-RU'),income=()=>trains[s.train][2]*(1+s.bark*.65);
@@ -116,8 +118,22 @@ el('shop').onclick=e=>{
 };
 el('bark').onclick=()=>{let n=5+s.level*2;s.coins+=n;s.total+=n;el('toast').textContent='ГАВ! Мопс заработал '+n+' монет!';render();save()};
 el('boost').onclick=()=>{if(s.boost<=0){s.boost=10;el('toast').textContent='Турбо включено на 10 секунд!';save();render()}else el('toast').textContent='Турбо уже работает!'};
+el('reset').onclick=()=>{
+ if(!confirm('Сбросить весь прогресс: монеты, поезда и улучшения? Это нельзя отменить.'))return;
+ s={coins:0,train:0,owned:[0],level:1,bark:0,boost:0,distance:0,total:0,tab:'trains'};
+ localStorage.removeItem('mops-express-save');
+ el('toast').textContent='Прогресс сброшен. Новое путешествие начинается!';
+ render();
+};
 let last=Date.now();
-setInterval(()=>{let now=Date.now(),dt=Math.min((now-last)/1000,2);last=now;let gain=income()*dt*(s.boost>0?3:1);s.coins+=gain;s.total+=gain;s.distance+=trains[s.train][3]*dt/3600;s.boost=Math.max(0,s.boost-dt);render();},1000);
+function setMotion(){
+ const speed=trains[s.train][3];
+ const scenerySeconds=Math.max(.45,4.8*(80/speed));
+ document.getElementById('scenery').style.animationDuration=scenerySeconds+'s';
+ document.querySelectorAll('.wheel-spin').forEach(w=>w.style.animationDuration=Math.max(.18,.62*(80/speed))+'s');
+}
+setInterval(()=>{let now=Date.now(),dt=Math.min((now-last)/1000,2);last=now;let gain=income()*dt*(s.boost>0?3:1);s.coins+=gain;s.total+=gain;s.distance+=trains[s.train][3]*dt/3600;s.boost=Math.max(0,s.boost-dt);setMotion();render();},1000);
+setMotion();
 render();
 })();
 </script></body></html>
